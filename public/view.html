@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Students</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>All Registered Students</h1>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/register">Register</a></li>
+        <li><a href="/view">View</a></li>
+        <li><a href="/update">Update</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container">
+    <input type="text" id="search" placeholder="Search by name, email, username...">
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Username</th>
+          <th>Course</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <div class="container">
+      Developed by <strong>Maanyta Katare</strong>
+    </div>
+  </footer>
+
+  <script>
+    const tbody = document.getElementById('tbody');
+    const search = document.getElementById('search');
+    let students = [];
+
+    fetch('/students')
+      .then(r => r.json())
+      .then(data => { students = data; render(students); });
+
+    function render(data){
+      tbody.innerHTML = '';
+      if(!data.length){
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:2rem;color:#666;">No students found.</td></tr>`;
+        return;
+      }
+      data.forEach(s=>{
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${s.student_id}</td>
+          <td><strong>${s.first_name} ${s.last_name}</strong></td>
+          <td>${s.email}</td>
+          <td>${s.username}</td>
+          <td><span class="badge">${s.course_name}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    search.addEventListener('input', e=>{
+      const term = e.target.value.toLowerCase();
+      const filtered = students.filter(s=>
+        `${s.first_name} ${s.last_name}`.toLowerCase().includes(term) ||
+        s.email.toLowerCase().includes(term) ||
+        s.username.toLowerCase().includes(term)
+      );
+      render(filtered);
+    });
+  </script>
+</body>
+</html>

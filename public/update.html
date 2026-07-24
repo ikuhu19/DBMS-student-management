@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update Student</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Update Student Record</h1>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/register">Register</a></li>
+        <li><a href="/view">View</a></li>
+        <li><a href="/update">Update</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container" style="max-width:600px;">
+    <div style="background:#fff;padding:2rem;border-radius:12px;box-shadow:0 4px 16px rgba(0,43,91,.1);">
+      <label>Student ID</label>
+      <input type="number" id="student_id" placeholder="Enter ID to update">
+      <button onclick="loadStudent()" class="btn-primary" style="margin-top:1rem;">Load Record</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Update Student</h3>
+        <button class="close" onclick="closeModal()">×</button>
+      </div>
+      <form id="updateForm">
+        <input type="hidden" id="id">
+        <label>First Name</label>
+        <input type="text" id="first_name" required>
+        <label>Last Name</label>
+        <input type="text" id="last_name" required>
+        <label>Email</label>
+        <input type="email" id="email" required>
+        <button type="submit" class="btn-primary">Update Record</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      © 2025 International Institute of Professional Studies, DAVV | 
+      Designed & Developed by <strong>Maanyta Katare</strong>
+    </div>
+  </footer>
+
+  <script>
+    const modal = document.getElementById('modal');
+    const form = document.getElementById('updateForm');
+
+    async function loadStudent(){
+      const id = document.getElementById('student_id').value;
+      if(!id) return alert('Enter Student ID');
+      const res = await fetch('/students');
+      const students = await res.json();
+      const student = students.find(s=>s.student_id==id);
+      if(!student) return alert('Student not found!');
+      document.getElementById('id').value = id;
+      document.getElementById('first_name').value = student.first_name;
+      document.getElementById('last_name').value = student.last_name;
+      document.getElementById('email').value = student.email;
+      modal.classList.add('active');
+    }
+    function closeModal(){ modal.classList.remove('active'); }
+
+    form.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const id = document.getElementById('id').value;
+      const data = {
+        first_name: document.getElementById('first_name').value,
+        last_name: document.getElementById('last_name').value,
+        email: document.getElementById('email').value
+      };
+      const res = await fetch(`/update/${id}`,{
+        method:'PUT',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(data)
+      });
+      alert(await res.text());
+      closeModal();
+    });
+  </script>
+</body>
+</html>
